@@ -50,9 +50,11 @@ sys_sbrk(void)
 
   if(argint(0, &n) < 0)
     return -1;
+  struct proc *curproc = myproc();
   addr = myproc()->sz;
-  if(growproc(n) < 0)
-    return -1;
+  curproc->sz += n;
+  //if(growproc(n) < 0)
+    //return -1;
   return addr;
 }
 
@@ -89,3 +91,14 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+
+int sys_date(void) {
+    struct rtcdate *r;
+    if(argptr(0, (char **)&r, sizeof(struct rtcdate))<0)
+        return -1;
+    cmostime(r);
+    return 0;
+}
+
+ 

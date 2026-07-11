@@ -1,4 +1,4 @@
-// Per-CPU state
+ // Per-CPU state
 struct cpu {
   uchar apicid;                // Local APIC ID
   struct context *scheduler;   // swtch() here to enter scheduler
@@ -49,6 +49,11 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+
+  int alarmticks;              // interval in ticks (0 = no alarm)
+  int alarmticksleft;          // ticks remaining until next alarm
+  void (*alarmhandler)(void);  // user-space handler function
+  int alarmrunning;    
 };
 
 // Process memory is laid out contiguously, low addresses first:

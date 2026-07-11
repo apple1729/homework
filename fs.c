@@ -396,7 +396,43 @@ bmap(struct inode *ip, uint bn)
     return addr;
   }
 
-  panic("bmap: out of range");
+  bn -= NINDIRECT;
+
+  // ========== 新增：双间接块逻辑 start ==========
+  uint outer, inner;
+  struct buf *bp2;
+  // 计算双层下标
+  outer = bn / NINDIRECT;
+  inner = bn % NINDIRECT;
+
+  // 第一步：获取/分配双间接块（存在 addrs[12]）
+  if((addr = ip->addrs[NDIRECT + 1]) == 0) {
+    ip->addrs[NDIRECT + 1] = addr = balloc(ip->dev);
+  }
+  bp = bread(ip->dev, addr);
+  a = (uint*)bp->data;
+
+  // 第二步：获取/分配外层单间接块（双间接块里的一项）
+  if((addr = a[outer]) == 0) {
+    a[outer] = addr = balloc(ip->dev);
+    log_write(bp);
+  }
+  bp2 = bread(ip->dev, addr);
+  a = (uint*)bp2->data;
+
+  // 第三步：获取/分配最终数据块
+  if((addr = a[inner]) == 0) {
+    a[inner] = addr = balloc(ip->dev);
+    log_write(bp2);
+  }
+
+  // 释放两层缓冲区
+  brelse(bp2);
+  brelse(bp);
+  return addr;
+  // ========== 新增：双间接块逻辑 end ==========
+
+  
 }
 
 // Truncate inode (discard contents).

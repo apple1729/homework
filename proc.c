@@ -88,6 +88,11 @@ allocproc(void)
 found:
   p->state = EMBRYO;
   p->pid = nextpid++;
+ 
+  p->alarmticks = 0;
+p->alarmticksleft = 0;
+p->alarmhandler = 0;
+p->alarmrunning = 0;
 
   release(&ptable.lock);
 

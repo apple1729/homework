@@ -1,8 +1,8 @@
 struct rtcdate {
-  uint second;
-  uint minute;
-  uint hour;
-  uint day;
-  uint month;
-  uint year;
+  int second;
+  int minute;
+  int hour;
+  int day;
+  int month;
+  int year;//把所有uint变成int
 };
